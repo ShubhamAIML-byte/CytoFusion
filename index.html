@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CytoFusion</title>
+<meta name="description" content="Edge-ready cervical cell screening. A hybrid ConvNeXt and Swin network, squeezed to 8 bits, behind a simple user interface.">
+<style>
+:root{color-scheme:light;--bg:#f3f7fb;--card:#fff;--ink:#0f1f33;--soft:#4b5f78;--line:#d2e0ee;--deep:#12468f;--acc:#d9730d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;line-height:1.15;font-weight:600}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:10px;color:var(--deep)}
+h3{font-size:1.15rem;margin:26px 0 10px;color:var(--deep)}
+img{max-width:100%;height:auto;display:block}
+nav{position:sticky;top:0;z-index:5;background:var(--deep)}
+nav div{max-width:980px;margin:auto;display:flex;gap:4px;padding:10px 16px;overflow-x:auto}
+nav a{color:#dcebfa;text-decoration:none;font-size:.9rem;font-weight:600;padding:4px 14px;border-radius:20px;white-space:nowrap}
+nav a:hover{background:var(--acc);color:#fff}
+.wrap{max-width:980px;margin:auto;padding:0 20px}
+header{background:linear-gradient(120deg,#0a1f44,#12468f 55%,#1f7ab8);color:#fff;padding:clamp(40px,8vw,76px) 0}
+header h1{font-size:clamp(2.2rem,7vw,3.6rem)}
+header p{max-width:56ch;margin:14px 0 24px;color:#e3effb;font-size:1.05rem}
+.eyebrow{color:var(--acc);font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+header .eyebrow{color:#ffc477}
+.btn{display:inline-block;background:var(--acc);color:#fff;border-radius:30px;padding:11px 22px;font-weight:700;font-size:.95rem;text-decoration:none;margin:0 8px 8px 0}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffffa0}
+section{padding:clamp(36px,6vw,56px) 0 0}
+.lead{color:var(--soft);max-width:68ch;margin-bottom:18px}
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.stage{display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;background:#000;border-radius:14px;overflow:hidden}
+.stage svg{display:block;width:100%;flex:1 1 0;min-height:300px}
+.screen .now{display:flex;justify-content:center;align-items:center;text-align:center;padding:9px 12px;background:#0a1f44;color:#fff;font-weight:700;font-size:.88rem;line-height:1.3}
+.stage .btn{align-self:flex-start;margin:12px 0 0;padding:12px 24px;border:0;border-radius:30px;cursor:pointer;font:700 .95rem system-ui,sans-serif;box-shadow:0 3px 10px rgba(217,115,13,.4)}
+.ly{opacity:0;transition:opacity .9s}
+.ly.on{opacity:1}
+.grid line{stroke:#ffb347;stroke-width:1.6}
+.win rect{fill:#4aa3ff;fill-opacity:.18;stroke:#7cc0ff;stroke-width:2.4;stroke-dasharray:7 5}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.knob{transition:transform 1.6s ease-in-out}
+.story{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;grid-auto-rows:1fr;gap:7px}
+.story li{counter-increment:s;position:relative;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 46px;cursor:pointer;transition:border-color .4s,box-shadow .4s}
+.story li::before{content:counter(s);position:absolute;left:11px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#e5eefa;color:var(--deep);font:800 .8rem/24px system-ui,sans-serif;text-align:center}
+.story li b{display:block;color:var(--deep);font-size:.92rem;line-height:1.4}
+.story li span{display:block;font-size:.85rem;color:var(--soft);line-height:1.4}
+.story em,#say em{font-style:normal;font-weight:700;color:var(--deep)}
+.story li.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.story li.on::before{background:var(--acc);color:#fff}
+.note{font-size:.82rem;color:var(--soft);margin-top:6px}
+#say{display:none}
+figcaption.explain{font-size:.95rem;line-height:1.7;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--deep);border-radius:14px;padding:16px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair figure{margin:0}
+.term{background:#0b0f14;border:1px solid #2a323c;border-radius:12px;padding:14px 16px;margin-bottom:14px;color:#d7e3ee}
+.line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:6px 0;font-size:.92rem;line-height:2}
+.line b{color:#3fb950;font:700 .85rem/2.15 Consolas,Menlo,monospace}
+.term code{background:#1c2733;color:#7ee0c3;font-weight:700;padding:2px 7px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;color:var(--deep)}
+details[open]>summary{margin-bottom:10px}
+details p{margin-bottom:8px}
+figure{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+figcaption{font-size:.86rem;color:var(--soft);margin-top:8px}
+.scroll{overflow-x:auto}
+.wide{min-width:760px}
+table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--deep)}
+tr.me td{background:#fdf0e0;font-weight:700}
+.bar{display:grid;grid-template-columns:128px 1fr 56px;align-items:center;gap:8px;font-size:.86rem;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:#8fb2dd}
+.bar.me i{background:var(--acc)}
+.bar.me span,.bar.me b{color:var(--acc);font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font:600 .86rem system-ui,sans-serif;color:var(--deep)}
+.tabs button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.pane{display:none}.pane.on{display:block}
+code{background:#e5eefa;border-radius:5px;padding:1px 6px;font-size:.85em;overflow-wrap:anywhere}
+.ui{display:inline-block;border-radius:20px;padding:0 11px;font-size:.82rem;font-weight:700;line-height:1.75}
+footer{text-align:center;color:var(--soft);padding:40px 16px 30px;font-size:.9rem}
+footer a{color:var(--deep);font-weight:700}
+@media(max-width:899px){.demo{grid-template-columns:minmax(0,1fr)}.stage{width:100%;max-width:480px;margin:auto}.screen{flex:none}.stage svg{flex:none;height:auto;aspect-ratio:1;min-height:0}.story{display:none}#say{display:block;min-height:7.6em;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem;line-height:1.5}}
+@media(max-width:899px){.screen .now{flex-direction:column;justify-content:center;gap:8px;text-align:center}#now{display:flex;align-items:center;justify-content:center;min-height:2.6em}}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:104px 1fr 48px;font-size:.78rem}}
+</style>
+</head>
+<body>
+<nav><div><a href="#concept">Concept</a><a href="#architecture">Architecture</a><a href="#dataset">Data</a><a href="#results">Results</a><a href="#interface">Interface</a><a href="#code">Code</a></div></nav>
+<header><div class="wrap">
+<div class="eyebrow">Python research code</div>
+<h1>CytoFusion</h1>
+<p>A tool that sorts Pap smear cells into five classes. A convolutional network and a transformer read each cell together, and the model is squeezed to 8 bits so that it can run on the machine that already holds the microscope pictures.</p>
+<a class="btn" href="#concept">Try it now</a><a class="btn ghost" href="#results">Jump to results</a>
+</div></header>
+
+<section id="concept"><div class="wrap">
+<div class="eyebrow">The concept</div><h2>What it does</h2>
+<p class="lead">In cervical screening a specialist looks at thousands of cells under a microscope and sorts them into normal, benign and abnormal groups. CytoFusion looks at one cell picture and names its class. This is called <b>classification</b>. Watch it happen below.</p>
+<div class="demo">
+<div class="stage">
+<div class="screen">
+<svg id="demo" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animation of a cell picture being classified step by step">
+<defs><clipPath id="frame"><rect width="360" height="358"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<image href="figures/demo_cell.jpg" width="360" height="360"/>
+<g id="grid" class="ly grid"></g>
+<g id="win" class="ly win"><rect x="0" y="0" width="180" height="180"/><rect x="180" y="0" width="180" height="180"/><rect x="0" y="180" width="180" height="180"/><rect x="180" y="180" width="180" height="180"/></g>
+<g id="dim" class="ly"><rect width="360" height="360" fill="#061a38" opacity=".78"/></g>
+<g id="swap" class="ly"></g>
+<g id="gate" class="ly">
+<text x="180" y="120" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="system-ui,sans-serif">The gate decides how much to trust each reader</text>
+<text x="40" y="196" fill="#ffb347" font-size="15" font-weight="700" font-family="system-ui,sans-serif">ConvNeXt</text><text x="320" y="196" text-anchor="end" fill="#7cc0ff" font-size="15" font-weight="700" font-family="system-ui,sans-serif">Swin</text>
+<rect x="40" y="208" width="280" height="12" rx="6" fill="#294468"/>
+<g class="knob" id="knob"><circle cx="180" cy="214" r="16" fill="#2f9e6e" stroke="#fff" stroke-width="3"/></g>
+</g>
+<g id="scores" class="ly"></g>
+<image id="focus" class="ly" href="figures/demo_focus.jpg" width="360" height="360"/>
+<g id="squeeze" class="ly">
+<text x="180" y="110" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Squeezed to 8 bits for the edge</text>
+<text x="30" y="160" fill="#cfe3f7" font-size="13" font-family="system-ui,sans-serif">32-bit model</text>
+<rect x="30" y="168" width="300" height="24" rx="12" fill="#8fb2dd"/><text x="322" y="185" text-anchor="end" fill="#0a1f44" font-size="13" font-weight="700" font-family="system-ui,sans-serif">228 MB</text>
+<text x="30" y="226" fill="#cfe3f7" font-size="13" font-family="system-ui,sans-serif">8-bit model</text>
+<rect id="small" x="30" y="234" width="300" height="24" rx="12" fill="#d9730d"/><text x="322" y="251" text-anchor="end" fill="#fff" font-size="13" font-weight="700" font-family="system-ui,sans-serif" id="smalltxt">91 MB</text>
+<text x="180" y="302" text-anchor="middle" fill="#9fe3c0" font-size="15" font-weight="700" font-family="system-ui,sans-serif">60% smaller, accuracy 97.26% to 97.28%</text>
+</g>
+<g id="chip" class="ly"><rect x="10" y="10" width="150" height="28" rx="14" fill="#000" fill-opacity=".65"/><text id="chiptext" x="85" y="29" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="system-ui,sans-serif"></text></g>
+</g>
+</svg>
+<div class="now"><span id="now"></span></div>
+</div>
+<p id="say"></p>
+<button class="btn" type="button" id="again">&#8635; Watch again</button>
+</div>
+<ol class="story" id="story">
+<li><b>A cell picture arrives</b><span>You drop it on the page. The interface sends it to the model, which runs like it would on a medical machine.</span></li>
+<li><b>Two readers look at it</b><span><em>ConvNeXt</em> studies small local patterns with filters. <em>Swin</em> studies bigger shifted windows.</span></li>
+<li><b>They swap notes</b><span><em>Cross-attention</em> lets each reader ask the other about the parts it sees best.</span></li>
+<li><b>A gate blends the two</b><span>A learned <em>gate</em> decides how much to trust each reader for this cell.</span></li>
+<li><b>A class is chosen</b><span>Every class gets a score. The highest is the answer, and a low score asks for a manual review.</span></li>
+<li><b>It shows where it looked</b><span>The <em>focus map</em> hides one square at a time. Red marks the places that matter most.</span></li>
+<li><b>It is squeezed to 8 bits</b><span><em>Quantization</em> stores the numbers in 8 bits instead of 32, so the file is 60% smaller.</span></li>
+</ol>
+</div>
+<p class="note">The picture, the class scores and the focus map are real results of the 8-bit model. The grids, the notes and the bars are drawings that explain the idea.</p>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+<div class="eyebrow">The architecture</div><h2>How the pieces fit</h2>
+<figure><div class="scroll"><a href="diagrams/CytoFusion_architecture.png" target="_blank"><img class="wide" src="diagrams/CytoFusion_architecture.png" alt="Architecture of CytoFusionNet-v2"></a></div><figcaption class="explain">Read the picture from the left (tap it to enlarge). The 224&times;224 cell goes to two branches. <b>ConvNeXt-Tiny</b> reads it in four stages of filters, so the maps get smaller but richer. <b>Swin-Tiny</b> cuts it into small squares and looks at windows of them, shifting the windows from block to block so that neighbours can talk. Each branch ends in a 7&times;7 grid of 49 tokens, and every token is a 768-number summary of one square, projected to 384 numbers. Then <b>cross-attention</b> follows, one block in each direction with 6 heads. In a block one branch asks questions (the queries) and reads the notes (the keys and values) of the other branch, and the answer is added back with a small learned weight that starts near zero. After that both branches are averaged over their tokens and a <b>gate</b>, a number between 0 and 1 for every feature, blends them into one vector. Three small classifiers read the result: one main head and one helper head for each branch. The final class is the one with the best sum of their log-probabilities. The proposed model starts from a ConvNeXt-T and a Swin-T that were already trained on the same fold, and it is then trained together for 15 epochs.</figcaption></figure>
+<h3>The interface and the message path</h3>
+<figure><a href="diagrams/fig_user_interface.png" target="_blank"><img src="diagrams/fig_user_interface.png" alt="User interface after a cell was analysed" style="width:100%;max-width:620px;margin:auto"></a><figcaption class="explain">The 8-bit model sits on an <b>edge program</b>. The <b>user interface</b> sends the picture to it through an <b>MQTT broker</b> and gets the class, the confidence and the focus map back. A low confidence asks for a manual check. The interface works on any machine with a browser, so it can be placed next to the camera that captures the cell pictures.</figcaption></figure>
+</div></section>
+
+<section id="dataset"><div class="wrap">
+<div class="eyebrow">The data</div><h2>Sample data</h2>
+<p class="lead">SIPaKMeD, a public set of 4049 cropped cells cut from 966 cluster pictures. All cells of one cluster picture are kept on the same side of every split, so the test never sees a cell that looks like a training cell.</p>
+<div class="scroll"><table><tr><th>Class</th><th>Group</th><th>Cells</th><th>Share</th></tr>
+<tr><td>Superficial-Intermediate</td><td>Normal</td><td>831</td><td>20.5%</td></tr>
+<tr><td>Parabasal</td><td>Normal</td><td>787</td><td>19.4%</td></tr>
+<tr><td>Metaplastic</td><td>Benign</td><td>793</td><td>19.6%</td></tr>
+<tr><td>Koilocytotic</td><td>Abnormal</td><td>825</td><td>20.4%</td></tr>
+<tr><td>Dyskeratotic</td><td>Abnormal</td><td>813</td><td>20.1%</td></tr>
+<tr class="me"><td>Total</td><td></td><td>4049</td><td>100%</td></tr></table></div>
+<h3>Pictures</h3>
+<details><summary>Sample cells and what the model sees</summary>
+<div class="pair">
+<figure><a href="diagrams/fig_dataset_samples.png" target="_blank"><img src="diagrams/fig_dataset_samples.png" alt="Twelve example cells with their class names"></a><figcaption>Twelve example cells with their true class, exactly as they appear in the data.</figcaption></figure>
+<figure><a href="diagrams/fig_prediction_samples.png" target="_blank"><img src="diagrams/fig_prediction_samples.png" alt="The same twelve cells with the predicted class, confidence and focus map"></a><figcaption>The same cells after the model. Warm colours mark the places that mattered most, and the number is the confidence. These cells were chosen to show good cases.</figcaption></figure>
+</div>
+</details>
+</div></section>
+
+<section id="results"><div class="wrap">
+<div class="eyebrow">The results</div><h2>How well it did</h2>
+<p class="lead">CytoFusionNet-v2 reaches 97.26% accuracy and the best area under the curve (0.9978) of ten models, and ranks third by accuracy. It is clearly better than ResNet-50, MobileNetV3-L and ViT-S/16, and level with the next best networks. The 8-bit version keeps the accuracy (97.28%) with a file that is 60% smaller. These are pooled results of five folds.</p>
+<div class="card"><b>Accuracy of the ten models (five folds pooled)</b><div style="margin-top:10px"><div class="bar"><span>Fusion-Concat</span><i style="width:97.5%"></i><b>0.9751</b></div><div class="bar"><span>Fusion-Gated</span><i style="width:97.5%"></i><b>0.9746</b></div><div class="bar me"><span>CytoFusionNet-v2</span><i style="width:97.3%"></i><b>0.9726</b></div><div class="bar"><span>Swin-T</span><i style="width:97.1%"></i><b>0.9709</b></div><div class="bar"><span>ConvNeXt-T</span><i style="width:97.0%"></i><b>0.9701</b></div><div class="bar"><span>EfficientNet-B0</span><i style="width:96.7%"></i><b>0.9667</b></div><div class="bar"><span>DenseNet-121</span><i style="width:96.6%"></i><b>0.9664</b></div><div class="bar"><span>ViT-S/16</span><i style="width:96.6%"></i><b>0.9659</b></div><div class="bar"><span>MobileNetV3-L</span><i style="width:96.3%"></i><b>0.9627</b></div><div class="bar"><span>ResNet-50</span><i style="width:95.7%"></i><b>0.9570</b></div></div></div>
+<h3>Graphs</h3>
+<div class="tabs"><button type="button" class="on" data-p="g1">Accuracy by model</button><button type="button" data-p="g2">Precision of weights</button><button type="button" data-p="g3">Edge cost</button></div>
+<figure class="pane on" id="g1"><a href="diagrams/fig_accuracy_by_model.png" target="_blank"><img src="diagrams/fig_accuracy_by_model.png" alt="Test accuracy of each model, pooled and per fold" style="max-width:560px;margin:auto"></a><figcaption><b>How to read it:</b> each row is a model. The large mark is the pooled accuracy and the small dots are the five folds. Further right is better.<br><b>What it shows:</b> the three fusion models and the two strong single networks sit close together, and the old convolutional networks are at the bottom. The dots of our model spread more than those of some others, so its result changes a little from fold to fold.</figcaption></figure>
+<figure class="pane" id="g2"><a href="diagrams/fig_quantization_accuracy.png" target="_blank"><img src="diagrams/fig_quantization_accuracy.png" alt="Test accuracy of each model at five precisions" style="max-width:560px;margin:auto"></a><figcaption><b>How to read it:</b> each cell is the accuracy of one model at one precision. Darker blue is better. FP32 and FP16 are 32 and 16 bits, W8 and W4 keep only 8 or 4 bits for the weights, and INT8 is the real 8-bit model.<br><b>What it shows:</b> eight bits cost almost nothing for every model. Four bits break the convolutional networks (ResNet-50 falls to 0.281) while the hybrid models stay near 96%.</figcaption></figure>
+<figure class="pane" id="g3"><a href="diagrams/fig_edge_tradeoff.png" target="_blank"><img src="diagrams/fig_edge_tradeoff.png" alt="Accuracy against CPU time and model size of the 8-bit models"></a><figcaption><b>How to read it:</b> on the left, further up is more accurate and further left is faster. On the right, each row shows the file size before (open circle) and after (filled circle) quantization.<br><b>What it shows:</b> the small networks are the fastest and smallest, and our model buys its ranking quality with a larger and slower network.</figcaption></figure>
+<h3>Tables</h3>
+<details><summary>All 10 models</summary><div class="scroll"><table><tr><th>Model</th><th>Accuracy</th><th>Macro F1</th><th>AUC</th><th>ECE</th><th>Errors</th></tr><tr><td>Fusion-Concat</td><td>0.9751</td><td>0.9751</td><td>0.9976</td><td>0.0039</td><td>101</td></tr><tr><td>Fusion-Gated</td><td>0.9746</td><td>0.9746</td><td>0.9973</td><td>0.0045</td><td>103</td></tr><tr class=me><td>CytoFusionNet-v2</td><td>0.9726</td><td>0.9727</td><td>0.9978</td><td>0.0069</td><td>111</td></tr><tr><td>Swin-T</td><td>0.9709</td><td>0.9709</td><td>0.9964</td><td>0.0050</td><td>118</td></tr><tr><td>ConvNeXt-T</td><td>0.9701</td><td>0.9701</td><td>0.9966</td><td>0.0074</td><td>121</td></tr><tr><td>EfficientNet-B0</td><td>0.9667</td><td>0.9667</td><td>0.9967</td><td>0.0084</td><td>135</td></tr><tr><td>DenseNet-121</td><td>0.9664</td><td>0.9664</td><td>0.9966</td><td>0.0090</td><td>136</td></tr><tr><td>ViT-S/16</td><td>0.9659</td><td>0.9659</td><td>0.9961</td><td>0.0135</td><td>138</td></tr><tr><td>MobileNetV3-L</td><td>0.9627</td><td>0.9627</td><td>0.9961</td><td>0.0077</td><td>151</td></tr><tr><td>ResNet-50</td><td>0.9570</td><td>0.9571</td><td>0.9959</td><td>0.0086</td><td>174</td></tr></table></div><p style="margin-top:10px">ECE is the calibration error after temperature scaling (lower is better). Errors is the number of wrong cells out of 4049.</p></details>
+<details><summary>Gain over each model and its test</summary><div class="scroll"><table><tr><th>Model</th><th>Gain in F1 (points)</th><th>95% interval</th><th>Holm p</th></tr><tr><td>ResNet-50</td><td>+1.55</td><td>[+0.89, +2.24]</td><td>0.000</td></tr><tr><td>MobileNetV3-L</td><td>+1.00</td><td>[+0.45, +1.57]</td><td>0.001</td></tr><tr><td>ViT-S/16</td><td>+0.67</td><td>[+0.22, +1.12]</td><td>0.015</td></tr><tr><td>DenseNet-121</td><td>+0.63</td><td>[+0.18, +1.12]</td><td>0.093</td></tr><tr><td>EfficientNet-B0</td><td>+0.60</td><td>[+0.08, +1.12]</td><td>0.112</td></tr><tr><td>ConvNeXt-T</td><td>+0.26</td><td>[-0.13, +0.63]</td><td>0.555</td></tr><tr><td>Swin-T</td><td>+0.18</td><td>[-0.17, +0.52]</td><td>0.555</td></tr><tr><td>Fusion-Gated</td><td>-0.20</td><td>[-0.48, +0.07]</td><td>0.555</td></tr><tr><td>Fusion-Concat</td><td>-0.24</td><td>[-0.54, +0.00]</td><td>0.349</td></tr></table></div><p style="margin-top:10px">Each pair is compared on the same cells with a paired McNemar test, and the p values are corrected with the Holm method. A small p value means the gap is unlikely to be luck.</p></details>
+<details><summary>Quantization of our model</summary><div class="scroll"><table><tr><th>Form</th><th>Size (MB)</th><th>Accuracy</th><th>F1</th><th>AUC</th><th>CPU (ms)</th></tr><tr><td>FP32</td><td>228.4</td><td>0.9726</td><td>0.9727</td><td>0.9978</td><td>186.1</td></tr><tr><td>FP16</td><td>114.3</td><td>0.9726</td><td>0.9727</td><td>0.9978</td><td>-</td></tr><tr><td>8-bit weights (simulated)</td><td>57.1</td><td>0.9723</td><td>0.9724</td><td>0.9979</td><td>-</td></tr><tr><td>4-bit weights (simulated)</td><td>28.5</td><td>0.9595</td><td>0.9596</td><td>0.9957</td><td>-</td></tr><tr class=me><td>INT8 (real, deployed)</td><td>91.4</td><td>0.9728</td><td>0.9729</td><td>0.9977</td><td>159.9</td></tr></table></div></details>
+<details><summary>Size and speed of the 8-bit models</summary><div class="scroll"><table><tr><th>Model</th><th>FP32 (MB)</th><th>INT8 (MB)</th><th>CPU (ms)</th><th>INT8 accuracy</th></tr><tr><td>Fusion-Concat</td><td>214.8</td><td>84.6</td><td>157.1</td><td>0.9755</td></tr><tr><td>Fusion-Gated</td><td>214.8</td><td>84.6</td><td>155.0</td><td>0.9746</td></tr><tr class=me><td>CytoFusionNet-v2</td><td>228.4</td><td>91.4</td><td>159.9</td><td>0.9728</td></tr><tr><td>Swin-T</td><td>105.1</td><td>52.8</td><td>90.2</td><td>0.9716</td></tr><tr><td>ConvNeXt-T</td><td>106.2</td><td>56.9</td><td>64.5</td><td>0.9701</td></tr><tr><td>EfficientNet-B0</td><td>15.6</td><td>15.6</td><td>35.6</td><td>0.9676</td></tr><tr><td>DenseNet-121</td><td>27.3</td><td>27.2</td><td>480.1</td><td>0.9667</td></tr><tr><td>ViT-S/16</td><td>82.7</td><td>42.3</td><td>58.5</td><td>0.9657</td></tr><tr><td>MobileNetV3-L</td><td>16.3</td><td>16.3</td><td>25.7</td><td>0.9627</td></tr><tr><td>ResNet-50</td><td>90.1</td><td>90.0</td><td>86.9</td><td>0.9568</td></tr></table></div><p style="margin-top:10px">CPU time is for one picture on a Kaggle CPU. Only the linear layers are quantized, so convolutional networks keep their size.</p></details>
+<details><summary>Where it is strong and where it is not</summary><div class="scroll"><table><tr><th>Measure</th><th>Ours</th><th>Best other</th><th>Rank of 10</th></tr><tr><td>AUC</td><td>0.9978</td><td>0.9976</td><td>1</td></tr><tr><td>Macro F1</td><td>0.9727</td><td>0.9751</td><td>3</td></tr><tr><td>ECE</td><td>0.0069</td><td>0.0039</td><td>4</td></tr><tr><td>Spread between folds (points)</td><td>0.92</td><td>0.58</td><td>8</td></tr><tr><td>INT8 time (ms)</td><td>159.9</td><td>25.7</td><td>9</td></tr><tr><td>INT8 size (MB)</td><td>91.4</td><td>15.6</td><td>10</td></tr></table></div><p style="margin-top:10px">The model ranks pictures better than any other model, but it is larger, slower and varies a little more from fold to fold. These are single training runs per fold.</p></details>
+</div></section>
+
+<section id="interface"><div class="wrap">
+<div class="eyebrow">The interface</div><h2>Drop a picture</h2>
+<p class="lead">The live page needs no sign-in. Drag a cell picture onto it and wait about three seconds. This is a research prototype and not a medical device.</p>
+<a class="btn" href="https://shubhoinweb-cytoscreen-edge-mqtt.hf.space">Open the live interface</a>
+</div></section>
+
+<section id="code"><div class="wrap">
+<div class="eyebrow">The code</div><h2>Run it yourself</h2>
+<p class="lead">You need a web browser and a free Kaggle account, which gives you a GPU. This is research code and not a medical device.</p>
+<a class="btn" href="https://github.com/ShubhamAIML-byte/CytoFusion/archive/refs/heads/main.zip">⬇ Download the code (.zip)</a>
+<h3>Training notebook</h3>
+<div class="term"><div class="line"><b>01 &#10095;</b><span>Get the code: press <span class="ui" style="background:#238636;color:#ffffff">&lt;&gt; Code</span> and then <span class="ui" style="background:#30363d;color:#ffffff">Download ZIP</span> Unzip it.</span></div><div class="line"><b>02 &#10095;</b><span>Log in to kaggle.com, press <span class="ui" style="background:#ffcb2f;color:#1f1f1f">+ Create</span> then <span class="ui" style="background:#ffcb2f;color:#1f1f1f">New Notebook</span></span></div><div class="line"><b>03 &#10095;</b><span><span class="ui" style="background:#ffcb2f;color:#1f1f1f">File</span> → <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Import Notebook</span> → <code>code/01_CytoFusionNet_v2_training.ipynb</code></span></div><div class="line"><b>04 &#10095;</b><span><span class="ui" style="background:#ffcb2f;color:#1f1f1f">+ Add Input</span> → add the dataset <code>prahladmehandiratta/cervical-cancer-largest-dataset-sipakmed</code></span></div><div class="line"><b>05 &#10095;</b><span>Session options: <span class="ui" style="background:#ffcb2f;color:#1f1f1f">GPU T4 x2</span> and <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Internet on</span></span></div><div class="line"><b>06 &#10095;</b><span><span class="ui" style="background:#30363d;color:#ffffff">Save Version</span> → <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Save &amp; Run All (Commit)</span> → <span class="ui" style="background:#30363d;color:#ffffff">Save</span> (about 7 hours)</span></div><div class="line"><b>07 &#10095;</b><span>From the <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Output</span> tab, download <code>saved_models</code> and the result tables.</span></div></div>
+<h3>Quantization notebook</h3>
+<div class="term"><div class="line"><b>01 &#10095;</b><span>Upload the downloaded <code>saved_models</code> folder as a new Kaggle dataset.</span></div><div class="line"><b>02 &#10095;</b><span><span class="ui" style="background:#ffcb2f;color:#1f1f1f">New Notebook</span> → <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Import Notebook</span> → <code>code/02_CytoFusionNet_v2_quantization.ipynb</code></span></div><div class="line"><b>03 &#10095;</b><span><span class="ui" style="background:#ffcb2f;color:#1f1f1f">+ Add Input</span> → add the same dataset and your <code>saved_models</code> dataset</span></div><div class="line"><b>04 &#10095;</b><span>Session options: <span class="ui" style="background:#ffcb2f;color:#1f1f1f">GPU T4 x2</span> then <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Save &amp; Run All (Commit)</span></span></div><div class="line"><b>05 &#10095;</b><span>The 8-bit files <code>*_int8dyn.pt</code> appear in the <span class="ui" style="background:#ffcb2f;color:#1f1f1f">Output</span> tab.</span></div></div>
+</div></section>
+
+<footer>CytoFusion</footer>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const story = [...document.querySelectorAll('#story li')];
+const grid = $('grid');
+for (let i = 1; i < 7; i++) { for (const [x1,y1,x2,y2] of [[i*360/7,0,i*360/7,360],[0,i*360/7,360,i*360/7]]) { const l = document.createElementNS(NS,'line'); l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2); grid.appendChild(l); } }
+// step 3: two columns of tokens and swapping notes
+const swap = $('swap'); let sh = '<text x="180" y="52" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="system-ui,sans-serif">The two readers swap notes</text><text x="70" y="92" text-anchor="middle" fill="#ffb347" font-size="14" font-weight="700" font-family="system-ui,sans-serif">ConvNeXt</text><text x="290" y="92" text-anchor="middle" fill="#7cc0ff" font-size="14" font-weight="700" font-family="system-ui,sans-serif">Swin</text>';
+const L = [], R = [];
+for (let i = 0; i < 7; i++) { const y = 112 + i*34; L.push(y); R.push(y); sh += `<circle cx="70" cy="${y}" r="9" fill="#ffb347"/><circle cx="290" cy="${y}" r="9" fill="#4aa3ff"/>`; }
+const pairs = [[0,3],[1,5],[2,0],[3,6],[4,2],[5,4],[6,1],[3,2],[0,6]];
+pairs.forEach(([a,b],k) => { sh += `<line class="pulse" style="animation-delay:${(k*.17).toFixed(2)}s" x1="80" y1="${L[a]}" x2="280" y2="${R[b]}" stroke="#d9b3ff" stroke-width="2"/>`; });
+swap.innerHTML = sh;
+// step 5: real class scores
+const names = ['Superficial-Intermediate','Parabasal','Metaplastic','Koilocytotic','Dyskeratotic'], probs = [0.985, 0.004, 0.004, 0.003, 0.004];
+let bh = '<text x="180" y="70" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Class scores</text>';
+names.forEach((n,i) => { const y = 108 + i*42; bh += `<text x="24" y="${y}" fill="#cfe3f7" font-size="13" font-family="system-ui,sans-serif">${n}</text><rect x="24" y="${y+8}" width="312" height="14" rx="7" fill="#294468"/><rect class="sc" data-w="${Math.max(3, probs[i]*312).toFixed(0)}" x="24" y="${y+8}" width="3" height="14" rx="7" fill="${i===0?'#4cc9f0':'#6b7a99'}" style="transition:width 1.4s ease"/><text x="336" y="${y}" text-anchor="end" fill="#fff" font-size="13" font-weight="700" font-family="system-ui,sans-serif">${probs[i].toFixed(2)}</text>`; });
+$('scores').innerHTML = bh;
+const TIME = [3800, 4200, 4600, 4000, 4600, 4600, 5000];
+let at = 0, timers = [], playing = false;
+function show(n) {
+  timers.forEach(clearTimeout); timers = []; at = n;
+  story.forEach((li, i) => li.classList.toggle('on', i === n));
+  $('now').textContent = (n + 1) + '. ' + story[n].querySelector('b').textContent;
+  $('say').innerHTML = story[n].querySelector('span').innerHTML;
+  $('grid').classList.toggle('on', n === 1);
+  $('win').classList.toggle('on', n === 1);
+  $('dim').classList.toggle('on', n === 2 || n === 3 || n === 4 || n === 6);
+  $('swap').classList.toggle('on', n === 2);
+  $('gate').classList.toggle('on', n === 3);
+  $('scores').classList.toggle('on', n === 4);
+  $('focus').classList.toggle('on', n === 5);
+  $('squeeze').classList.toggle('on', n === 6);
+  $('chip').classList.toggle('on', n === 0 || n === 1 || n === 5);
+  $('chiptext').textContent = n === 0 ? 'Cell picture' : n === 1 ? 'Two readers' : 'Focus map';
+  document.querySelectorAll('.sc').forEach(r => { r.style.width = '3px'; });
+  $('knob').style.transform = 'translateX(0)';
+  $('small').setAttribute('width', 300);
+  if (n === 3) timers.push(setTimeout(() => { $('knob').style.transform = 'translateX(-34px)'; }, 400));
+  if (n === 4) timers.push(setTimeout(() => document.querySelectorAll('.sc').forEach(r => { r.style.width = r.dataset.w + 'px'; }), 300));
+  if (n === 6) { let k0 = performance.now(); const f = t => { const k = Math.min(1, (t - k0) / 1800); $('small').setAttribute('width', 300 - 180 * k); if (k < 1 && at === 6) requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 500); }
+  if (playing && n < story.length - 1) timers.push(setTimeout(() => show(n + 1), TIME[n]));
+  else if (playing) timers.push(setTimeout(() => { playing = false; }, 2600));
+}
+function play(from) { playing = true; show(from); }
+story.forEach((li, i) => li.onclick = () => play(i));
+$('again').onclick = () => play(0);
+show(0);
+new IntersectionObserver((es, seen) => es.forEach(e => { if (e.isIntersecting) { seen.disconnect(); if (!playing) play(0); } }), {threshold: .25}).observe($('demo'));
+})();
+for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
+  for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x === b);
+  for (const p of document.querySelectorAll('.pane')) p.classList.toggle('on', p.id === b.dataset.p);
+};
+</script>
+</body>
+</html>

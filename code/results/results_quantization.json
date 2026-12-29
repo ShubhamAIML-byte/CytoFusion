@@ -1,0 +1,718 @@
+{
+  "project": "CytoFusionNet",
+  "notebook": "code/02_CytoFusionNet_v2_quantization.ipynb",
+  "source_run": "Kaggle, same final run as the training results, post-training quantization after each model finished training",
+  "variants": {
+    "FP32": "reference, full precision (CPU latency)",
+    "FP16": "half precision weights and activations on GPU",
+    "W8-sim": "per-channel symmetric INT8 weights on all Conv, Linear and attention layers, de-quantized (accuracy simulation)",
+    "W4-sim": "same at 4 bits (stress test)",
+    "INT8-dyn": "real PyTorch dynamic INT8 on nn.Linear layers, CPU kernels (real size and latency)"
+  },
+  "no_test_set_tuning": true,
+  "pooled_results": [
+    {
+      "model": "Swin-T",
+      "variant": "FP32",
+      "accuracy": 0.9709,
+      "macro_f1": 0.9709,
+      "auc": 0.9964,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.062,
+      "size_mb": 105.0908,
+      "cpu_ms_per_image": 102.4104
+    },
+    {
+      "model": "Swin-T",
+      "variant": "FP16",
+      "accuracy": 0.9709,
+      "macro_f1": 0.9709,
+      "auc": 0.9964,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0619,
+      "size_mb": 52.5991,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Swin-T",
+      "variant": "W8-sim",
+      "accuracy": 0.9709,
+      "macro_f1": 0.9709,
+      "auc": 0.9964,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0618,
+      "size_mb": 26.2727,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Swin-T",
+      "variant": "W4-sim",
+      "accuracy": 0.9659,
+      "macro_f1": 0.966,
+      "auc": 0.9956,
+      "delta_accuracy_pp": -0.4939,
+      "ece": 0.0631,
+      "size_mb": 13.1363,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Swin-T",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9716,
+      "macro_f1": 0.9716,
+      "auc": 0.9959,
+      "delta_accuracy_pp": 0.0741,
+      "ece": 0.0651,
+      "size_mb": 52.8488,
+      "cpu_ms_per_image": 90.1549
+    },
+    {
+      "model": "ConvNeXt-T",
+      "variant": "FP32",
+      "accuracy": 0.9701,
+      "macro_f1": 0.9701,
+      "auc": 0.9966,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0585,
+      "size_mb": 106.241,
+      "cpu_ms_per_image": 76.19
+    },
+    {
+      "model": "ConvNeXt-T",
+      "variant": "FP16",
+      "accuracy": 0.9701,
+      "macro_f1": 0.9701,
+      "auc": 0.9966,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0585,
+      "size_mb": 53.1758,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ConvNeXt-T",
+      "variant": "W8-sim",
+      "accuracy": 0.9701,
+      "macro_f1": 0.9701,
+      "auc": 0.9964,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0575,
+      "size_mb": 26.5602,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ConvNeXt-T",
+      "variant": "W4-sim",
+      "accuracy": 0.8694,
+      "macro_f1": 0.8673,
+      "auc": 0.9728,
+      "delta_accuracy_pp": -10.0766,
+      "ece": 0.0466,
+      "size_mb": 13.2801,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ConvNeXt-T",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9701,
+      "macro_f1": 0.9701,
+      "auc": 0.9956,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0537,
+      "size_mb": 56.9278,
+      "cpu_ms_per_image": 64.4573
+    },
+    {
+      "model": "CytoFusionNet-v2 (ours)",
+      "variant": "FP32",
+      "accuracy": 0.9726,
+      "macro_f1": 0.9727,
+      "auc": 0.9978,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0569,
+      "size_mb": 228.3859,
+      "cpu_ms_per_image": 186.0786
+    },
+    {
+      "model": "CytoFusionNet-v2 (ours)",
+      "variant": "FP16",
+      "accuracy": 0.9726,
+      "macro_f1": 0.9727,
+      "auc": 0.9978,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0566,
+      "size_mb": 114.2888,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "CytoFusionNet-v2 (ours)",
+      "variant": "W8-sim",
+      "accuracy": 0.9723,
+      "macro_f1": 0.9724,
+      "auc": 0.9979,
+      "delta_accuracy_pp": -0.0247,
+      "ece": 0.0566,
+      "size_mb": 57.0965,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "CytoFusionNet-v2 (ours)",
+      "variant": "W4-sim",
+      "accuracy": 0.9595,
+      "macro_f1": 0.9596,
+      "auc": 0.9957,
+      "delta_accuracy_pp": -1.309,
+      "ece": 0.078,
+      "size_mb": 28.5482,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "CytoFusionNet-v2 (ours)",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9728,
+      "macro_f1": 0.9729,
+      "auc": 0.9977,
+      "delta_accuracy_pp": 0.0247,
+      "ece": 0.0568,
+      "size_mb": 91.3592,
+      "cpu_ms_per_image": 159.8532
+    },
+    {
+      "model": "Fusion-Gated",
+      "variant": "FP32",
+      "accuracy": 0.9746,
+      "macro_f1": 0.9746,
+      "auc": 0.9973,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.059,
+      "size_mb": 214.83,
+      "cpu_ms_per_image": 180.8834
+    },
+    {
+      "model": "Fusion-Gated",
+      "variant": "FP16",
+      "accuracy": 0.9746,
+      "macro_f1": 0.9746,
+      "auc": 0.9973,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0589,
+      "size_mb": 107.5059,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Gated",
+      "variant": "W8-sim",
+      "accuracy": 0.9746,
+      "macro_f1": 0.9746,
+      "auc": 0.9972,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.058,
+      "size_mb": 53.7075,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Gated",
+      "variant": "W4-sim",
+      "accuracy": 0.9573,
+      "macro_f1": 0.9573,
+      "auc": 0.9952,
+      "delta_accuracy_pp": -1.7288,
+      "ece": 0.0804,
+      "size_mb": 26.8537,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Gated",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9746,
+      "macro_f1": 0.9746,
+      "auc": 0.997,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.058,
+      "size_mb": 84.5507,
+      "cpu_ms_per_image": 155.0389
+    },
+    {
+      "model": "Fusion-Concat",
+      "variant": "FP32",
+      "accuracy": 0.9751,
+      "macro_f1": 0.9751,
+      "auc": 0.9976,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0589,
+      "size_mb": 214.83,
+      "cpu_ms_per_image": 180.0237
+    },
+    {
+      "model": "Fusion-Concat",
+      "variant": "FP16",
+      "accuracy": 0.9751,
+      "macro_f1": 0.9751,
+      "auc": 0.9976,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0589,
+      "size_mb": 107.506,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Concat",
+      "variant": "W8-sim",
+      "accuracy": 0.9751,
+      "macro_f1": 0.9751,
+      "auc": 0.9976,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0589,
+      "size_mb": 53.7075,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Concat",
+      "variant": "W4-sim",
+      "accuracy": 0.9597,
+      "macro_f1": 0.9596,
+      "auc": 0.9958,
+      "delta_accuracy_pp": -1.5312,
+      "ece": 0.0841,
+      "size_mb": 26.8538,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "Fusion-Concat",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9755,
+      "macro_f1": 0.9756,
+      "auc": 0.9975,
+      "delta_accuracy_pp": 0.0494,
+      "ece": 0.0592,
+      "size_mb": 84.5507,
+      "cpu_ms_per_image": 157.0984
+    },
+    {
+      "model": "ResNet-50",
+      "variant": "FP32",
+      "accuracy": 0.957,
+      "macro_f1": 0.9571,
+      "auc": 0.9959,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0855,
+      "size_mb": 90.0644,
+      "cpu_ms_per_image": 86.1182
+    },
+    {
+      "model": "ResNet-50",
+      "variant": "FP16",
+      "accuracy": 0.957,
+      "macro_f1": 0.9571,
+      "auc": 0.9959,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0855,
+      "size_mb": 45.1141,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ResNet-50",
+      "variant": "W8-sim",
+      "accuracy": 0.9504,
+      "macro_f1": 0.9504,
+      "auc": 0.9957,
+      "delta_accuracy_pp": -0.6668,
+      "ece": 0.088,
+      "size_mb": 22.5161,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ResNet-50",
+      "variant": "W4-sim",
+      "accuracy": 0.2806,
+      "macro_f1": 0.2212,
+      "auc": 0.5836,
+      "delta_accuracy_pp": -67.6463,
+      "ece": 0.2412,
+      "size_mb": 11.258,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ResNet-50",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9568,
+      "macro_f1": 0.9569,
+      "auc": 0.9959,
+      "delta_accuracy_pp": -0.0247,
+      "ece": 0.0845,
+      "size_mb": 90.0359,
+      "cpu_ms_per_image": 86.8778
+    },
+    {
+      "model": "DenseNet-121",
+      "variant": "FP32",
+      "accuracy": 0.9664,
+      "macro_f1": 0.9664,
+      "auc": 0.9966,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0691,
+      "size_mb": 27.2622,
+      "cpu_ms_per_image": 484.2241
+    },
+    {
+      "model": "DenseNet-121",
+      "variant": "FP16",
+      "accuracy": 0.9667,
+      "macro_f1": 0.9667,
+      "auc": 0.9966,
+      "delta_accuracy_pp": 0.0247,
+      "ece": 0.0681,
+      "size_mb": 13.8488,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "DenseNet-121",
+      "variant": "W8-sim",
+      "accuracy": 0.9669,
+      "macro_f1": 0.9669,
+      "auc": 0.9965,
+      "delta_accuracy_pp": 0.0494,
+      "ece": 0.0684,
+      "size_mb": 6.8156,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "DenseNet-121",
+      "variant": "W4-sim",
+      "accuracy": 0.8518,
+      "macro_f1": 0.8498,
+      "auc": 0.9727,
+      "delta_accuracy_pp": -11.4596,
+      "ece": 0.0975,
+      "size_mb": 3.4078,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "DenseNet-121",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9667,
+      "macro_f1": 0.9667,
+      "auc": 0.9966,
+      "delta_accuracy_pp": 0.0247,
+      "ece": 0.0699,
+      "size_mb": 27.2484,
+      "cpu_ms_per_image": 480.0756
+    },
+    {
+      "model": "EfficientNet-B0",
+      "variant": "FP32",
+      "accuracy": 0.9667,
+      "macro_f1": 0.9667,
+      "auc": 0.9967,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0732,
+      "size_mb": 15.6476,
+      "cpu_ms_per_image": 36.5236
+    },
+    {
+      "model": "EfficientNet-B0",
+      "variant": "FP16",
+      "accuracy": 0.9669,
+      "macro_f1": 0.9669,
+      "auc": 0.9967,
+      "delta_accuracy_pp": 0.0247,
+      "ece": 0.0741,
+      "size_mb": 7.9189,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "EfficientNet-B0",
+      "variant": "W8-sim",
+      "accuracy": 0.9657,
+      "macro_f1": 0.9656,
+      "auc": 0.9965,
+      "delta_accuracy_pp": -0.0988,
+      "ece": 0.0754,
+      "size_mb": 3.9119,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "EfficientNet-B0",
+      "variant": "W4-sim",
+      "accuracy": 0.468,
+      "macro_f1": 0.4675,
+      "auc": 0.7846,
+      "delta_accuracy_pp": -49.8642,
+      "ece": 0.0585,
+      "size_mb": 1.956,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "EfficientNet-B0",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9676,
+      "macro_f1": 0.9677,
+      "auc": 0.9967,
+      "delta_accuracy_pp": 0.0988,
+      "ece": 0.0743,
+      "size_mb": 15.6301,
+      "cpu_ms_per_image": 35.6144
+    },
+    {
+      "model": "MobileNetV3-L",
+      "variant": "FP32",
+      "accuracy": 0.9627,
+      "macro_f1": 0.9627,
+      "auc": 0.9961,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0707,
+      "size_mb": 16.2963,
+      "cpu_ms_per_image": 25.4234
+    },
+    {
+      "model": "MobileNetV3-L",
+      "variant": "FP16",
+      "accuracy": 0.9625,
+      "macro_f1": 0.9625,
+      "auc": 0.9961,
+      "delta_accuracy_pp": -0.0247,
+      "ece": 0.0705,
+      "size_mb": 8.2301,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "MobileNetV3-L",
+      "variant": "W8-sim",
+      "accuracy": 0.9639,
+      "macro_f1": 0.9638,
+      "auc": 0.996,
+      "delta_accuracy_pp": 0.1235,
+      "ece": 0.0741,
+      "size_mb": 4.0741,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "MobileNetV3-L",
+      "variant": "W4-sim",
+      "accuracy": 0.3218,
+      "macro_f1": 0.2954,
+      "auc": 0.6816,
+      "delta_accuracy_pp": -64.0899,
+      "ece": 0.1898,
+      "size_mb": 2.037,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "MobileNetV3-L",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9627,
+      "macro_f1": 0.9627,
+      "auc": 0.9961,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0707,
+      "size_mb": 16.2788,
+      "cpu_ms_per_image": 25.6881
+    },
+    {
+      "model": "ViT-S/16",
+      "variant": "FP32",
+      "accuracy": 0.9659,
+      "macro_f1": 0.9659,
+      "auc": 0.9961,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0594,
+      "size_mb": 82.7413,
+      "cpu_ms_per_image": 72.7352
+    },
+    {
+      "model": "ViT-S/16",
+      "variant": "FP16",
+      "accuracy": 0.9659,
+      "macro_f1": 0.9659,
+      "auc": 0.9961,
+      "delta_accuracy_pp": 0.0,
+      "ece": 0.0592,
+      "size_mb": 41.4177,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ViT-S/16",
+      "variant": "W8-sim",
+      "accuracy": 0.9662,
+      "macro_f1": 0.9662,
+      "auc": 0.9961,
+      "delta_accuracy_pp": 0.0247,
+      "ece": 0.0596,
+      "size_mb": 20.6853,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ViT-S/16",
+      "variant": "W4-sim",
+      "accuracy": 0.963,
+      "macro_f1": 0.963,
+      "auc": 0.9948,
+      "delta_accuracy_pp": -0.2964,
+      "ece": 0.0585,
+      "size_mb": 10.3427,
+      "cpu_ms_per_image": null
+    },
+    {
+      "model": "ViT-S/16",
+      "variant": "INT8-dyn",
+      "accuracy": 0.9657,
+      "macro_f1": 0.9657,
+      "auc": 0.9961,
+      "delta_accuracy_pp": -0.0247,
+      "ece": 0.0655,
+      "size_mb": 42.3097,
+      "cpu_ms_per_image": 58.4612
+    }
+  ],
+  "per_fold_accuracy_fp32": {
+    "Swin-T": [
+      0.968,
+      0.9644,
+      0.9756,
+      0.9808,
+      0.9658
+    ],
+    "ConvNeXt-T": [
+      0.9748,
+      0.9607,
+      0.9661,
+      0.9832,
+      0.9645
+    ],
+    "CytoFusionNet-v2 (ours)": [
+      0.9725,
+      0.9693,
+      0.9674,
+      0.988,
+      0.9645
+    ],
+    "Fusion-Gated": [
+      0.976,
+      0.9681,
+      0.9729,
+      0.9856,
+      0.9696
+    ],
+    "Fusion-Concat": [
+      0.9737,
+      0.973,
+      0.9729,
+      0.9856,
+      0.9696
+    ],
+    "ResNet-50": [
+      0.9634,
+      0.9485,
+      0.9634,
+      0.9592,
+      0.9506
+    ],
+    "DenseNet-121": [
+      0.9691,
+      0.9656,
+      0.9607,
+      0.9832,
+      0.9518
+    ],
+    "EfficientNet-B0": [
+      0.9714,
+      0.9571,
+      0.9701,
+      0.97,
+      0.9645
+    ],
+    "MobileNetV3-L": [
+      0.9577,
+      0.9607,
+      0.9661,
+      0.9712,
+      0.9582
+    ],
+    "ViT-S/16": [
+      0.9634,
+      0.9607,
+      0.9674,
+      0.9832,
+      0.9544
+    ]
+  },
+  "per_fold_accuracy_int8_dyn": {
+    "Swin-T": [
+      0.9714,
+      0.9632,
+      0.9769,
+      0.9808,
+      0.9658
+    ],
+    "ConvNeXt-T": [
+      0.976,
+      0.962,
+      0.9661,
+      0.982,
+      0.9632
+    ],
+    "CytoFusionNet-v2 (ours)": [
+      0.9737,
+      0.9669,
+      0.9688,
+      0.9868,
+      0.967
+    ],
+    "Fusion-Gated": [
+      0.9748,
+      0.9693,
+      0.9742,
+      0.9856,
+      0.9683
+    ],
+    "Fusion-Concat": [
+      0.976,
+      0.9718,
+      0.9742,
+      0.9856,
+      0.9696
+    ],
+    "ResNet-50": [
+      0.9622,
+      0.9485,
+      0.9634,
+      0.9592,
+      0.9506
+    ],
+    "DenseNet-121": [
+      0.9703,
+      0.9656,
+      0.9607,
+      0.9832,
+      0.9518
+    ],
+    "EfficientNet-B0": [
+      0.9714,
+      0.9583,
+      0.9715,
+      0.97,
+      0.967
+    ],
+    "MobileNetV3-L": [
+      0.9577,
+      0.9607,
+      0.9661,
+      0.9712,
+      0.9582
+    ],
+    "ViT-S/16": [
+      0.9622,
+      0.9595,
+      0.962,
+      0.9844,
+      0.9594
+    ]
+  },
+  "deployed_model": {
+    "model": "CytoFusionNet-v2 (ours)",
+    "variant": "INT8-dyn",
+    "fold": 0,
+    "file": "CytoFusionNet_v2__ours__int8dyn.pt",
+    "size_mb_file": 95.82,
+    "cpu_latency_ms_kaggle": 159.85,
+    "hf_cpu_inference_ms_measured": 86.6
+  }
+}
