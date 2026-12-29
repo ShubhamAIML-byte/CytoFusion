@@ -4,17 +4,11 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white) ![Gradio](https://img.shields.io/badge/Gradio-F97316?style=for-the-badge&logo=gradio&logoColor=white) ![MQTT](https://img.shields.io/badge/MQTT-660066?style=for-the-badge&logo=mqtt&logoColor=white) ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black) ![Kaggle](https://img.shields.io/badge/Kaggle-FFCB2F?style=for-the-badge&logo=kaggle&logoColor=white)
 
-**[🚀 Live website](https://shubhamaiml-byte.github.io/CytoFusion/)** &nbsp;|&nbsp; **[🔬 Try the interface](https://shubhoinweb-cytoscreen-edge-mqtt.hf.space)**
+**[🚀 Live website](https://shubhamaiml-byte.github.io/CytoFusion/)**
 
 </div>
 
 A screening tool that sorts a Pap smear cell into one of five classes. A convolutional network and a transformer read the cell together, and the result is squeezed to 8 bits so that it can run on the machine that already holds the microscope pictures.
-
-<div align="center">
-
-<img src="figures/concept.svg" alt="Animation of how CytoFusion reads a cell: two networks read the picture, swap notes, a gate blends them, and a class and focus map come out" width="780" />
-
-</div>
 
 ## ✨ Features
 
@@ -100,6 +94,6 @@ Each notebook comes with its results file. The architecture diagram can be edite
 
 <div align="center">
 
-Made by **Shubham Banerjee** and **[Nirban Roy](http://www.nirbanroy.com)**
+Made by **[Shubham Banerjee](https://github.com/ShubhamAIML-byte)** and **[Nirban Roy](http://www.nirbanroy.com)**
 
 </div>
